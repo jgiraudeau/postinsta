@@ -21,8 +21,7 @@ export default function ClientDetailPage() {
   const [calendar, setCalendar] = useState<CalendarEntry[]>([]);
   const [loading, setLoading] = useState(true);
   
-  const [editingUrl, setEditingUrl] = useState(false);
-  const [newUrl, setNewUrl] = useState('');
+  const [editingCanva, setEditingCanva] = useState(false);
   const [newCanvaId, setNewCanvaId] = useState('');
   const [updating, setUpdating] = useState(false);
 
@@ -33,25 +32,24 @@ export default function ClientDetailPage() {
         setClient(data.client);
         setProfile(data.profile);
         setCalendar(data.calendar || []);
-        setNewUrl(data.client?.airtableInterfaceUrl || '');
         setNewCanvaId(data.client?.canva_template_id || '');
         setLoading(false);
       })
       .catch(() => setLoading(false));
   }, [id]);
 
-  async function updateAirtableUrl() {
+  async function updateCanvaId() {
     if (!client) return;
     setUpdating(true);
     try {
       const res = await fetch(`/api/clients/${id}`, {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ airtableInterfaceUrl: newUrl, canva_template_id: newCanvaId }),
+        body: JSON.stringify({ canva_template_id: newCanvaId }),
       });
       if (res.ok) {
-        setClient({ ...client, airtableInterfaceUrl: newUrl, canva_template_id: newCanvaId });
-        setEditingUrl(false);
+        setClient({ ...client, canva_template_id: newCanvaId });
+        setEditingCanva(false);
       }
     } catch (err) {
       console.error(err);
@@ -98,16 +96,6 @@ export default function ClientDetailPage() {
           >
             Générer
           </Link>
-          {client.airtableInterfaceUrl && (
-            <a
-              href={client.airtableInterfaceUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="rounded-lg bg-orange-100 px-4 py-2 font-medium text-orange-700 hover:bg-orange-200"
-            >
-              Ouvrir Airtable
-            </a>
-          )}
         </div>
       </div>
 
@@ -172,23 +160,16 @@ export default function ClientDetailPage() {
 
             <div className="pt-4 border-t border-gray-100">
               <div className="flex items-center justify-between mb-2">
-                 <p className="text-xs font-bold uppercase text-gray-400">URL Interface Airtable</p>
-                 {!editingUrl && (
-                   <button onClick={() => setEditingUrl(true)} className="text-blue-600 hover:text-blue-800 flex items-center gap-1 text-xs">
-                     <Edit2 size={12} /> {client.airtableInterfaceUrl ? 'Modifier' : 'Ajouter'}
+                 <p className="text-xs font-bold uppercase text-gray-400">Modèle Canva</p>
+                 {!editingCanva && (
+                   <button onClick={() => setEditingCanva(true)} className="text-blue-600 hover:text-blue-800 flex items-center gap-1 text-xs">
+                     <Edit2 size={12} /> {client.canva_template_id ? 'Modifier' : 'Ajouter'}
                    </button>
                  )}
               </div>
               
-              {editingUrl ? (
+              {editingCanva ? (
                 <div className="space-y-3">
-                  <input
-                    type="text"
-                    value={newUrl}
-                    onChange={(e) => setNewUrl(e.target.value)}
-                    placeholder="Lien interface Airtable..."
-                    className="w-full rounded-lg border px-3 py-2 text-sm focus:border-blue-500 focus:outline-none"
-                  />
                   <input
                     type="text"
                     value={newCanvaId}
@@ -198,14 +179,14 @@ export default function ClientDetailPage() {
                   />
                   <div className="flex gap-2">
                     <button 
-                      onClick={updateAirtableUrl}
+                      onClick={updateCanvaId}
                       disabled={updating}
                       className="flex-1 rounded-lg bg-blue-600 py-2 text-xs font-bold text-white hover:bg-blue-700 disabled:opacity-50"
                     >
                       {updating ? '...' : 'Enregistrer'}
                     </button>
                     <button 
-                      onClick={() => setEditingUrl(false)}
+                      onClick={() => setEditingCanva(false)}
                       className="flex-1 rounded-lg bg-gray-100 py-2 text-xs font-bold text-gray-600 hover:bg-gray-200"
                     >
                       Annuler
@@ -215,24 +196,6 @@ export default function ClientDetailPage() {
               ) : (
                 <div className="space-y-4">
                   <div>
-                    <p className="text-[10px] font-bold uppercase text-gray-400 mb-1">Interface Airtable</p>
-                    {client.airtableInterfaceUrl ? (
-                      <a 
-                        href={client.airtableInterfaceUrl} 
-                        target="_blank" 
-                        rel="noopener noreferrer" 
-                        className="flex items-center gap-2 text-sm text-orange-600 hover:underline break-all bg-orange-50 p-2 rounded-lg border border-orange-100"
-                      >
-                        <ExternalLink size={14} />
-                        Afficher l'interface
-                      </a>
-                    ) : (
-                      <p className="text-xs text-gray-400 italic">Non configurée</p>
-                    )}
-                  </div>
-
-                  <div>
-                    <p className="text-[10px] font-bold uppercase text-gray-400 mb-1">Modèle Canva</p>
                     {client.canva_template_id ? (
                       <div className="flex items-center gap-2 text-sm text-blue-600 bg-blue-50 p-2 rounded-lg border border-blue-100">
                         <span className="bg-blue-600 text-white text-[9px] font-bold px-1 rounded">CANVA</span>

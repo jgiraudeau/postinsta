@@ -122,7 +122,7 @@ export default function GeneratePage() {
               await new Promise(r => setTimeout(r, 500));
             }
 
-            // Sauvegarder toutes les URLs dans Airtable
+            // Sauvegarder toutes les URLs dans Google Sheets
             if (slideUrls.length > 0) {
               try {
                 await fetch('/api/generate/images/slide', {

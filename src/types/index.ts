@@ -30,7 +30,6 @@ export interface ClientProfile {
 
 export interface CalendarEntry {
   row?: number;
-  airtableId?: string;
   date: string;
   type: string;
   theme: string;

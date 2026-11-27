@@ -35,7 +35,7 @@ export async function POST(request: Request) {
   }
 }
 
-// PUT { clientId, row, urls } → sauvegarde toutes les URLs carrousel dans Airtable
+// PUT { clientId, row, urls } → sauvegarde toutes les URLs carrousel dans Google Sheets
 export async function PUT(request: Request) {
   try {
     const { clientId, row, urls } = await request.json();

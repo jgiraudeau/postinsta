@@ -19,7 +19,7 @@ function getSheets() {
 const SHEET_ID = process.env.MASTER_SHEET_ID!;
 
 // Helper : slug du nom client pour nommer les onglets
-function slug(name: string): string {
+export function slug(name: string): string {
   return name.replace(/[^a-zA-Z0-9àâäéèêëïîôùûüç ]/g, '').replace(/\s+/g, '_').substring(0, 30);
 }
 
@@ -39,8 +39,8 @@ export async function getClients(userId?: string): Promise<Client[]> {
     viewToken: row[3],
     createdAt: row[4],
     userId: row[5] || '',
-    source: (row[6] as 'sheets' | 'airtable') || 'sheets',
-    airtableInterfaceUrl: row[7] || '',
+    source: 'sheets' as const,
+    airtableInterfaceUrl: '',
     canva_template_id: row[8] || '',
   }));
 
@@ -64,8 +64,8 @@ export async function addClient(client: Client): Promise<void> {
         client.viewToken, 
         client.createdAt, 
         client.userId, 
-        client.source || 'sheets',
-        client.airtableInterfaceUrl || '',
+        'sheets',
+        '',
         client.canva_template_id || ''
       ]],
     },
@@ -99,8 +99,8 @@ export async function updateClientById(id: string, updates: Partial<Client>): Pr
     updated.viewToken,
     updated.createdAt,
     updated.userId,
-    updated.source || 'sheets',
-    updated.airtableInterfaceUrl || '',
+    'sheets',
+    '',
     updated.canva_template_id || ''
   ]];
 

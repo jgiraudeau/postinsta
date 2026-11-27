@@ -1,11 +1,9 @@
 import * as sheets from './sheets';
-import * as airtable from './airtable';
 import type { Client, ClientProfile, CalendarEntry } from '@/types';
 
-// === Dispatcher logic ===
+// === Database Layer (Exclusively using Google Sheets) ===
 
 export async function getClients(userId?: string): Promise<Client[]> {
-  // We use Google Sheets as the master registry for ALL clients
   return sheets.getClients(userId);
 }
 
@@ -22,57 +20,43 @@ export async function getClientByToken(token: string): Promise<Client | null> {
 }
 
 export async function addClient(client: Client): Promise<void> {
-  // 1. Add to the Master Registry (Sheets)
+  // 1. Force the database source to Google Sheets
+  client.source = 'sheets';
+  
+  // 2. Generate the clean slug and update client.sheetId so all future queries use the slugged tab name
+  const clientSlug = sheets.slug(client.name);
+  client.sheetId = clientSlug;
+
+  // 3. Add to the Master Registry (Sheets)
   await sheets.addClient(client);
 
-  // 2. Initialize the backend storage (Sheets tabs or Airtable records)
-  if (client.source === 'airtable') {
-    await airtable.addClient(client);
-  } else {
-    await sheets.createClientTabs(client.name);
-  }
+  // 4. Initialize the client-specific tabs (Profil_{slug} & Cal_{slug})
+  await sheets.createClientTabs(client.name);
 }
 
 export async function readProfile(client: Client): Promise<ClientProfile> {
-  if (client.source === 'airtable') {
-    return airtable.readProfile(client.sheetId, client.name);
-  }
-  return sheets.readProfile(client.sheetId);
+  // Use client.sheetId (which contains the slug) or fall back to the slugged name
+  return sheets.readProfile(client.sheetId || sheets.slug(client.name));
 }
 
 export async function writeProfile(client: Client, profile: ClientProfile): Promise<void> {
-  if (client.source === 'airtable') {
-    return airtable.writeProfile(client.sheetId, profile, client.name);
-  }
-  return sheets.writeProfile(client.sheetId, profile);
+  return sheets.writeProfile(client.sheetId || sheets.slug(client.name), profile);
 }
 
 export async function readCalendar(client: Client): Promise<CalendarEntry[]> {
-  if (client.source === 'airtable') {
-    return airtable.readCalendar(client.sheetId, client.name);
-  }
-  return sheets.readCalendar(client.sheetId);
+  return sheets.readCalendar(client.sheetId || sheets.slug(client.name));
 }
 
 export async function writeCalendar(client: Client, entries: CalendarEntry[]): Promise<void> {
-  if (client.source === 'airtable') {
-    return airtable.writeCalendar(client.sheetId, entries, client.name);
-  }
-  return sheets.writeCalendar(client.sheetId, entries);
+  return sheets.writeCalendar(client.sheetId || sheets.slug(client.name), entries);
 }
 
 export async function deleteDraftEntries(client: Client, startDate: string, endDate: string): Promise<void> {
-  if (client.source === 'airtable') {
-    return airtable.deleteDraftEntries(client.sheetId, startDate, endDate, client.name);
-  }
-  return sheets.deleteDraftEntries(client.sheetId, startDate, endDate);
+  return sheets.deleteDraftEntries(client.sheetId || sheets.slug(client.name), startDate, endDate);
 }
 
 export async function updateEntry(client: Client, row: number, data: Partial<CalendarEntry>): Promise<void> {
-  if (client.source === 'airtable') {
-    return airtable.updateEntry(client.sheetId, row, data, client.name);
-  }
-  return sheets.updateEntry(client.sheetId, row, data);
+  return sheets.updateEntry(client.sheetId || sheets.slug(client.name), row, data);
 }
 
 export async function canAccessClient(clientId: string, userId: string, isAdmin: boolean): Promise<boolean> {

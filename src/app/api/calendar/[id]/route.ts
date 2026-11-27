@@ -20,7 +20,6 @@ export async function GET(
     return NextResponse.json({
       calendar,
       clientName: client.name,
-      airtableInterfaceUrl: client.airtableInterfaceUrl,
       canva_template_id: client.canva_template_id,
       profile
     });

@@ -22,23 +22,21 @@ export async function GET() {
 export async function POST(request: Request) {
   try {
     const user = await requireAuth();
-    const { name, profile, source, airtableInterfaceUrl, canva_template_id } = (await request.json()) as {
+    const { name, profile, canva_template_id } = (await request.json()) as {
       name: string;
       profile: ClientProfile;
-      source?: 'sheets' | 'airtable';
-      airtableInterfaceUrl?: string;
       canva_template_id?: string;
     };
 
     const client: Client = {
       id: randomUUID(),
       name,
-      sheetId: name, // slug ou name
+      sheetId: name, // Will be updated to slug inside db.addClient
       viewToken: randomUUID(),
       userId: user.userId,
       createdAt: new Date().toISOString(),
-      source: source || 'sheets',
-      airtableInterfaceUrl: airtableInterfaceUrl || '',
+      source: 'sheets',
+      airtableInterfaceUrl: '',
       canva_template_id: canva_template_id || '',
     };
 

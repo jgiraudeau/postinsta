@@ -28,16 +28,10 @@ export async function POST(request: Request) {
     const profile = await db.readProfile(client);
     const entries = await generateCalendar(profile, start, end);
 
-    // Pour Airtable : append les nouveaux posts
-    // Pour Sheets : on doit fusionner avec les existants
-    if (client.source === 'airtable') {
-      await db.writeCalendar(client, entries);
-    } else {
-      // Lire les entrées restantes (non-brouillons conservés) et ajouter les nouvelles
-      const existing = await db.readCalendar(client);
-      const merged = [...existing, ...entries].sort((a, b) => a.date.localeCompare(b.date));
-      await db.writeCalendar(client, merged);
-    }
+    // Lire les entrées restantes (non-brouillons conservés) et ajouter les nouvelles
+    const existing = await db.readCalendar(client);
+    const merged = [...existing, ...entries].sort((a, b) => a.date.localeCompare(b.date));
+    await db.writeCalendar(client, merged);
 
     return NextResponse.json({ entries, count: entries.length });
   } catch (error) {
